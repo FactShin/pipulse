@@ -20,7 +20,20 @@ param([switch]$VerifyOnly)
             Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/$repo/releases/download/$tag/$file" -OutFile $target
         }
         $match = @(Select-String -LiteralPath $checksums -Pattern '^([0-9a-fA-F]{64})\s+PiPulse-Setup\.exe$')
-        if ($match.Count -ne 1 -or (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash -ne $match[0].Matches[0].Groups[1].Value) {
+        # Windows PowerShell started from cmd may inherit a different module path.
+        # Use the built-in .NET stream API so verification does not depend on Get-FileHash.
+        $sha = [System.Security.Cryptography.SHA256]::Create()
+        try {
+            $stream = [System.IO.File]::OpenRead($setup)
+            try {
+                $digest = [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '')
+            } finally {
+                $stream.Dispose()
+            }
+        } finally {
+            $sha.Dispose()
+        }
+        if ($match.Count -ne 1 -or $digest -ne $match[0].Matches[0].Groups[1].Value) {
             throw 'Checksum failed. Setup was not launched.'
         }
         Write-Output "Verified $package $tag"
