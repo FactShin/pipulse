@@ -63,9 +63,4 @@ EOF
  chmod 755 "$target/DEBIAN/"{postinst,prerm,postrm}
  dpkg-deb --root-owner-group -Zxz -z4 --build "$target" "$root/dist/pipulse_1.0.0_$arch.deb"
 done
-mkdir -p "$stage/PiPulse"
-cp dist/*.deb packaging/install.sh README.md "$stage/PiPulse/"
-cd "$stage/PiPulse"
-chmod 755 install.sh
-sha256sum ./*.deb > SHA256SUMS
-tar -czf "$root/dist/PiPulse-Linux.tar.gz" -C "$stage" PiPulse
+bash packaging/archive.sh "$root/dist"

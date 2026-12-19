@@ -17,6 +17,7 @@ fi
 makensis -V2 packaging/windows.nsi
 bash packaging/deb.sh
 cp install.sh install.ps1 README.md NOTICES.txt dist/
+bash packaging/bundle.sh dist
 cd dist
-sha256sum PiPulse.exe PiPulse-Setup.exe PiPulse-Linux.tar.gz pipulse_1.0.0_{amd64,arm64,armhf}.deb install.sh install.ps1 > SHA256SUMS
+sha256sum PiPulse.exe PiPulse-Setup.exe PiPulse-Linux.tar.gz PiPulse-Install.sh pipulse_1.0.0_{amd64,arm64,armhf}.deb install.sh install.ps1 > SHA256SUMS
 sha256sum -c SHA256SUMS

@@ -6,23 +6,25 @@ Only the host needs PiPulse installed. A phone, tablet or other computer needs a
 
 ## One-line installation
 
-These commands use the [GitHub CLI](https://cli.github.com/) to download the [latest release](https://github.com/FactShin/pipulse/releases/latest). For private access, run `gh auth login` once with a GitHub account that can read this repository. If you prefer to skip the CLI, download the Windows setup file or the Linux archive from Releases and follow the instructions below.
-
-**Raspberry Pi OS or Debian** — run in a terminal on the host. The installer detects the OS architecture, verifies the matching package and starts the dashboard at boot.
+**Raspberry Pi OS or Debian** — paste this into the terminal on the machine that will host the dashboard.
 
 ```bash
-gh release download -R FactShin/pipulse -p install.sh -O - | bash
+curl -fsSL https://raw.githubusercontent.com/FactShin/pipulse/main/install.sh | bash
 ```
 
-**Windows x64** — run in PowerShell to verify the installer and open the setup wizard.
+The script selects the package for your OS, checks its SHA-256 and Debian metadata, then uses apt to install the service. It starts automatically at boot. You may be prompted for your local sudo password. No GitHub account or GitHub CLI is required.
+
+**Windows x64** — paste this into PowerShell to download and verify the setup wizard.
 
 ```powershell
-& ([scriptblock]::Create((gh release download -R FactShin/pipulse -p install.ps1 -O - | Out-String)))
+& ([scriptblock]::Create((Invoke-RestMethod https://raw.githubusercontent.com/FactShin/pipulse/main/install.ps1)))
 ```
 
 Open **[PiPulse](http://127.0.0.1:8731/)** on the host. For a phone, choose **Settings → Enable sharing** and scan the QR code. On a headless Pi, run `sudo pipulse-pair`. For a five-inch display, use **Display mode** or follow the kiosk instructions below.
 
-Review [install.sh](install.sh) or [install.ps1](install.ps1) before running downloaded scripts. Both check the SHA-256 value published with the release. For a download-only check, append ` -s -- --verify-only` after `bash` or ` -VerifyOnly` after the PowerShell command. These checks verify file integrity. The packages are unsigned.
+Review [install.sh](install.sh) or [install.ps1](install.ps1) before running downloaded scripts. Both check the SHA-256 value published with the [release](https://github.com/FactShin/pipulse/releases/latest). For a download-only check, replace `| bash` with `| bash -s -- --verify-only` or append `-VerifyOnly` to the PowerShell command. These checks verify file integrity. The packages are unsigned.
+
+For an offline Pi, copy [PiPulse-Install.sh](https://github.com/FactShin/pipulse/releases/latest/download/PiPulse-Install.sh) to it and run `bash PiPulse-Install.sh`. This bundle contains all three packages. Apt may still need network access for missing system dependencies.
 
 ## Which device should host it?
 

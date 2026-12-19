@@ -15,19 +15,9 @@ param([switch]$VerifyOnly)
     $setup = Join-Path $work $package
     $checksums = Join-Path $work 'SHA256SUMS'
     try {
-        $useGitHub = $false
-        if (Get-Command gh -ErrorAction SilentlyContinue) {
-            gh auth status --hostname github.com *> $null
-            $useGitHub = ($LASTEXITCODE -eq 0)
-        }
         foreach ($file in @('SHA256SUMS', $package)) {
             $target = Join-Path $work $file
-            if ($useGitHub) {
-                gh release download $tag -R $repo -p $file -O $target
-                if ($LASTEXITCODE) { throw "Unable to download $file." }
-            } else {
-                Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/$repo/releases/download/$tag/$file" -OutFile $target
-            }
+            Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/$repo/releases/download/$tag/$file" -OutFile $target
         }
         $match = @(Select-String -LiteralPath $checksums -Pattern '^([0-9a-fA-F]{64})\s+PiPulse-Setup\.exe$')
         if ($match.Count -ne 1 -or (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash -ne $match[0].Matches[0].Groups[1].Value) {

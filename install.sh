@@ -2,6 +2,15 @@
 # PiPulse bootstrap for Debian and Raspberry Pi OS. Run as your usual user.
 set -euo pipefail
 
+# The single-download variant replaces this function with embedded packages.
+fetch_pipulse() {
+  local file
+  for file in SHA256SUMS "$package"; do
+    curl -q -fsSL --proto '=https' --proto-redir '=https' --retry 3 --connect-timeout 15 \
+      "https://github.com/$repo/releases/download/v$version/$file" -o "$work/$file"
+  done
+}
+
 install_pipulse() (
   set -euo pipefail
   local repo=FactShin/pipulse version=1.0.0
@@ -29,18 +38,11 @@ install_pipulse() (
     fi
   fi
 
+  package="pipulse_${version}_${arch}.deb"
   work=$(mktemp -d)
   trap 'rm -f -- "$work/$package" "$work/SHA256SUMS"; rmdir -- "$work"' EXIT
-  package="pipulse_${version}_${arch}.deb"
-  echo "Downloading PiPulse $version for $arch"
-  for file in SHA256SUMS "$package"; do
-    if command -v gh >/dev/null && gh auth status --hostname github.com >/dev/null 2>&1; then
-      gh release download "v$version" -R "$repo" -p "$file" -O - > "$work/$file"
-    else
-      curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location --retry 2 \
-        "https://github.com/$repo/releases/download/v$version/$file" -o "$work/$file"
-    fi
-  done
+  echo "Preparing PiPulse $version for $arch"
+  fetch_pipulse
   expected=$(awk -v file="$package" '$2 == file { print $1 }' "$work/SHA256SUMS")
   digest=$(sha256sum "$work/$package" | awk '{ print $1 }')
   [[ "$expected" =~ ^[[:xdigit:]]{64}$ && "$expected" == "$digest" ]] ||
