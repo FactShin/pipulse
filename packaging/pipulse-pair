@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+[ "$(id -u)" = 0 ] || { echo "Run sudo pipulse-pair" >&2; exit 1; }
+key=/var/lib/pipulse/pair.key
+case "${1:-}" in
+ --disable)
+ rm -f -- "$key"
+ systemctl restart pipulse
+ echo "Sharing disabled."
+ exit 0;;
+ --rotate)
+ rm -f -- "$key";;
+esac
+if [ ! -s "$key" ]; then
+ install -d -m 700 -o pipulse -g pipulse /var/lib/pipulse
+ umask 077
+ head -c 18 /dev/urandom | od -An -v -tx1 | tr -d ' \n' > "$key"
+ chown pipulse:pipulse "$key"
+fi
+systemctl restart pipulse
+echo "Private pairing links for trusted devices only. HTTP is unencrypted."
+for ip in $(hostname -I); do
+ case "$ip" in
+  10.*|192.168.*|172.1[6-9].*|172.2[0-9].*|172.3[01].*|100.6[4-9].*|100.[7-9][0-9].*|100.1[01][0-9].*|100.12[0-7].*)
+  printf 'http://%s:8731/#pair=%s\n' "$ip" "$(cat "$key")";;
+ esac
+done

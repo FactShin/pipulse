@@ -1,0 +1,27 @@
+[Unit]
+Description=PiPulse read-only Pi-hole dashboard
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=pipulse
+Group=pipulse
+StateDirectory=pipulse
+StateDirectoryMode=0700
+Environment=HOME=/var/lib/pipulse
+EnvironmentFile=-/etc/default/pipulse
+ExecStart=/usr/bin/pipulse -state /var/lib/pipulse/pair.key
+Restart=always
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+
+[Install]
+WantedBy=multi-user.target

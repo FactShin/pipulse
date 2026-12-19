@@ -1,0 +1,24 @@
+{
+  "name": "pipulse",
+  "version": "1.0.0",
+  "description": "A live, read-only Pi-hole v6 dashboard with display mode and website comparisons",
+  "scripts": {
+    "test": "node tests/ui.mjs",
+    "build": "vite build",
+    "dev": "vite"
+  },
+  "type": "commonjs",
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@vitejs/plugin-react": "^6.3.1",
+    "lucide-react": "^1.94.0",
+    "playwright-core": "^1.66.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.4"
+  },
+  "private": true
+}
